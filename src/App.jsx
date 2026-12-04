@@ -74,40 +74,33 @@ export default function App() {
   const pick = () => pickRef.current?.click();
   const onFileInput = e => load([...e.target.files]);
 
+  const sunIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>';
+  const moonIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/></svg>';
+
   const topbar = (
-    <nav className="topbar"><div className="topbar-inner wrap-x">
-      <a className="brand" href="#/">
-        <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l1.6 6.4L20 6.4l-4.4 4.6L22 12l-6.4 1L20 17.6l-6.4-2L12 22l-1.6-6.4L4 17.6l3.6-5.2L2 12l5.6-1.2L4 6.4l6.4 2z"/></svg></span> Claude Wrapped
-      </a>
-      <div className="topbar-right">
-        <button
-          className="btn ghost sm theme-toggle"
-          onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
-          aria-label="切換深淺色"
-        >
-          {theme === 'dark' ? '淺色模式' : '深色模式'}
-        </button>
-      {records && (
-        <>
-          {route === 'report' && (
-            <label className="year-picker">
-              <span>年份</span>
-              <select value={year} onChange={e => setYear(e.target.value)}>
-                {years.map(y => <option key={y} value={y}>{y} 年</option>)}
-                {years.length > 1 && <option value="all">全部年份</option>}
-              </select>
-            </label>
-          )}
-          {route === 'report' ? (
+    <nav className="topbar">
+      <div className="topbar-inner wrap-x">
+        <a className="brand" href="#/">
+          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l1.6 6.4L20 6.4l-4.4 4.6L22 12l-6.4 1L20 17.6l-6.4-2L12 22l-1.6-6.4L4 17.6l3.6-5.2L2 12l5.6-1.2L4 6.4l6.4 2z"/></svg></span>
+          Claude Wrapped
+        </a>
+        <div className="topbar-right">
+          <button
+            className="icon-btn"
+            onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? '切換為淺色模式' : '切換為深色模式'}
+            title={theme === 'dark' ? '淺色模式' : '深色模式'}
+            dangerouslySetInnerHTML={{ __html: theme === 'dark' ? sunIcon : moonIcon }}
+          />
+          {records && route === 'report' && (
             <a className="btn primary sm link" href="#/share">分享圖片 →</a>
-          ) : (
+          )}
+          {records && route === 'share' && (
             <a className="btn ghost sm link" href="#/">← 返回報告</a>
           )}
-          <button className="btn ghost sm" onClick={pick}>重新選擇</button>
-        </>
-      )}
+        </div>
       </div>
-    </div></nav>
+    </nav>
   );
 
   const showShare = route === 'share' && stats;
@@ -157,16 +150,29 @@ export default function App() {
               <h1 className="summary-title">
                 你和 Claude 一共對話了 <span className="accent-text">{fmt(stats.turns)}</span> 則回覆
               </h1>
-              <p className="lede">
-                {stats.persona} · 最常在 {stats.peakHour}:00 左右工作 · 最常出現在星期{WD[stats.peakWd]}
-              </p>
+              <div className="persona">
+                <span className="persona-name">{stats.persona}</span>
+                <span className="persona-tag">{stats.tagline}</span>
+              </div>
+              <div className="summary-controls">
+                <label className="year-picker">
+                  <span>年份</span>
+                  <span className="select-wrap">
+                    <select value={year} onChange={e => setYear(e.target.value)}>
+                      {years.map(y => <option key={y} value={y}>{y} 年</option>)}
+                      {years.length > 1 && <option value="all">全部年份</option>}
+                    </select>
+                  </span>
+                </label>
+                <button className="btn ghost sm" onClick={pick}>重新選擇資料夾</button>
+              </div>
             </section>
             <main className="blocks">
               <OverviewBlock s={stats} />
               <TokenBlock s={stats} />
               <CostBlock s={stats} />
-              <RankBlock id="models" index={4} title="常用模型" desc="各模型的回覆數占比" items={stats.models} total={stats.turns} />
-              <RankBlock id="projects" index={5} title="常用專案" desc="依工作目錄統計" items={stats.projects} total={stats.turns} />
+              <RankBlock id="models" index={4} title="常用模型" items={stats.models} total={stats.turns} />
+              <RankBlock id="projects" index={5} title="常用專案" items={stats.projects} total={stats.turns} />
               <RhythmBlock s={stats} />
               <HeatBlock s={stats} />
             </main>

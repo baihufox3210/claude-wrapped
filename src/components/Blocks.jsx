@@ -29,11 +29,13 @@ export function Stat({ value, label, hint, accent }) {
 export function OverviewBlock({ s }) {
   return (
     <Block id="overview" index={1} title="總覽" desc={`${s.firstDay} ～ ${s.lastDay}`} span={12}>
-      <div className="stats-4">
-        <Stat value={fmt(s.sessions)} label="工作階段" hint={`單一最多 ${fmt(s.longestSession)} 則`} />
+      <div className="stats-grid">
+        <Stat value={fmt(s.sessions)} label="工作階段" />
         <Stat value={fmt(s.activeDays)} label="活躍天數" />
         <Stat value={`${s.streak} 天`} label="最長連續" hint={s.streakRange} accent />
-        <Stat value={`${s.peakHour}:00`} label="最常工作時段" hint={`最常在星期${WD[s.peakWd]}`} />
+        <Stat value={`${fmt(s.longestSession)} 則`} label="單一階段最多回覆" />
+        <Stat value={`${s.peakHour}:00`} label="最常工作時段" />
+        <Stat value={`星期${WD[s.peakWd]}`} label="最常出現的日子" />
       </div>
     </Block>
   );
@@ -47,7 +49,7 @@ export function TokenBlock({ s }) {
     ['快取寫入', s.cc, 'seg-cw'],
   ];
   return (
-    <Block id="tokens" index={2} title="Token 用量" desc="輸入、輸出與快取的組成比例" span={6}>
+    <Block id="tokens" index={2} title="Token 用量" span={6}>
       <div className="big-number">{fmtTok(s.total)}</div>
       <div className="stack" role="img" aria-label="Token 組成">
         {parts.map(([l, v, cls]) => (
@@ -70,7 +72,7 @@ export function TokenBlock({ s }) {
 
 export function CostBlock({ s }) {
   return (
-    <Block id="cost" index={3} title="估算 API 費用" desc="依官方公開定價估算，僅供參考" span={6}>
+    <Block id="cost" index={3} title="估算 API 費用" span={6}>
       <div className="big-number accent">{usd(s.cost.total)}</div>
       <table className="cost-table">
         <thead>
@@ -124,7 +126,7 @@ export function RankBlock({ id, index, title, desc, items, total, unit = 'turns'
           </li>
         ))}
       </ol>
-      {items.length > 8 && <p className="muted small">其餘 {items.length - 8} 項未列出</p>}
+      {items.length > 8 && <p className="muted small rank-more">其餘 {items.length - 8} 項未列出</p>}
     </Block>
   );
 }
@@ -133,7 +135,7 @@ export function RhythmBlock({ s }) {
   const hMax = Math.max(1, ...s.hours);
   const sMax = Math.max(1, ...s.series.map(x => x[1]));
   return (
-    <Block id="rhythm" index={6} title="作息節奏" desc={`一天中的回覆分佈，以及${s.seriesLabel}`} span={12}>
+    <Block id="rhythm" index={6} title="作息節奏" span={12}>
       <h3 className="sub-title">一天 24 小時</h3>
       <div className="bars bars-sm" role="img" aria-label="各小時回覆數">
         {s.hours.map((c, h) => (
@@ -161,7 +163,7 @@ const DAY_LABELS = ['', '一', '', '三', '', '五', ''];
 
 export function HeatBlock({ s }) {
   return (
-    <Block id="heatmap" index={7} title="活動熱力圖" desc="每天的回覆數，顏色越深代表越活躍" span={12}>
+    <Block id="heatmap" index={7} title="活動熱力圖" span={12}>
       {s.heatYears.map(y => {
         let total = 0, active = 0;
         for (const [k, c] of s.days) if (k.startsWith(y + '-')) { total += c; active++; }

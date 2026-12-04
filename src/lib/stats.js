@@ -168,14 +168,28 @@ export function computeStats(all, sel) {
   }
 
   s.persona = personaOf(s.peakHour);
+  s.tagline = taglineOf(s.peakHour);
   s.heatYears = [...new Set(sortedDays.map(k => +k.slice(0, 4)))].sort((a, b) => a - b);
   s.heatYear = /^\d{4}$/.test(s.label) ? +s.label : +s.lastDay.slice(0, 4);
   return s;
 }
 
-export function personaOf(h) {
-  return h < 5 ? '深夜型開發者' : h < 12 ? '晨型工程師' : h < 18 ? '午後專注型' : '夜間衝刺型';
+const PERSONAS = [
+  [5,  '深夜型開發者', '全世界都睡了，只有你和 Claude 還亮著。'],
+  [9,  '早起型工程師', '天才剛亮就開工，Claude 比鬧鐘還準時。'],
+  [12, '晨型工程師',   '咖啡還沒涼，Claude 已經上線。'],
+  [14, '午餐配 Claude', '一邊吃飯一邊 review，兩邊都沒耽誤。'],
+  [18, '午後專注型',   '下午的腦力，全部押在這場對話上。'],
+  [22, '下班不下線',   '收工之後，才是真正的開發時間。'],
+  [24, '夜貓衝刺型',   '夜深了，還在和 bug、Claude 三方拉扯。'],
+];
+
+function personaRow(h) {
+  return PERSONAS.find(([max]) => h < max) || PERSONAS[PERSONAS.length - 1];
 }
+
+export function personaOf(h) { return personaRow(h)[1]; }
+export function taglineOf(h) { return personaRow(h)[2]; }
 
 /** 單一年份的日曆熱力圖資料：欄為週、列為星期（日到六）。 */
 export function heatLayout(days, y, max) {

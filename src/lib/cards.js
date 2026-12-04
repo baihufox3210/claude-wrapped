@@ -45,8 +45,11 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
     g.font = font(700, px);
     const pw = g.measureText(t).width + px * 1.2;
     const ph = px * 1.9;
-    rect(x, y - px * 1.3, pw, ph, ph / 2, P.hl);
-    text(t, x + px * 0.6, y, font(700, px), '#0B0B0B');
+    g.strokeStyle = P.hl;
+    g.lineWidth = 2;
+    roundRect(g, x + 1, y - px * 1.3 + 1, pw - 2, ph - 2, (ph - 2) / 2);
+    g.stroke();
+    text(t, x + px * 0.6, y, font(700, px), P.hl);
   };
   const box = (x, y, bw, bh, label, value, vs, ls) => {
     rect(x, y, bw, bh, 16, P.card);
