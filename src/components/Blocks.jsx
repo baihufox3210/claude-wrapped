@@ -1,6 +1,5 @@
 import { fmt, fmtTok, usd, WD, heatLayout } from '../lib/stats.js';
 
-/** 每個區塊的外框：編號、標題、說明。 */
 export function Block({ id, index, title, desc, span = 12, children }) {
   return (
     <section className={`block span-${span}`} id={id} aria-labelledby={`${id}-title`}>

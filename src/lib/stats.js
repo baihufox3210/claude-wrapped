@@ -1,9 +1,3 @@
-// 解析 Claude Code 的 .jsonl 紀錄並計算統計。所有處理都在瀏覽器內完成。
-
-// API 定價（美元 / 百萬 tokens）。cr = 快取讀取倍率（預設 0.1x），快取寫入以 5 分鐘快取 1.25x 估算。
-// 沒列在這裡的模型會標示「未設定價格」，可自行加入（key 為去掉日期後的模型名稱）。
-// 資料來源：platform.claude.com 官方定價頁（2026-12 查詢）。
-// Haiku 5.5 超過 100K 輸入 tokens 的較高價格未套用；Batch / Fast mode / US-only 未套用。
 export const PRICE = {
   'claude-fable-5-2':  { in: 8,    out: 40, cr: 0.025 },
   'claude-fable-5-1':  { in: 10,   out: 50, cr: 0.025 },
@@ -42,7 +36,6 @@ export const fmtTok = n =>
   n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
 export const usd = v => '$' + v.toFixed(v < 1 ? 3 : 2);
 
-/** 讀取使用者選取的檔案，回傳去重後的回覆紀錄陣列。 */
 export async function parseFiles(files) {
   const jl = files.filter(f => f.name.endsWith('.jsonl'));
   if (!jl.length) throw new Error('找不到 .jsonl 檔，請選擇 ~/.claude/projects 資料夾。');
@@ -56,7 +49,6 @@ export async function parseFiles(files) {
       try { o = JSON.parse(line); } catch { continue; }
       const m = o.message;
       if (!m || !m.usage || !o.timestamp || !m.model || m.model === '<synthetic>') continue;
-      // 同一則回覆會被串流寫成多行，用 message.id 去重
       if (m.id) {
         if (seen.has(m.id)) continue;
         seen.add(m.id);
@@ -69,12 +61,10 @@ export async function parseFiles(files) {
   return records;
 }
 
-/** 取得可選的年份列表（新到舊）。 */
 export function listYears(records) {
   return [...new Set(records.map(x => x.t.getFullYear()))].sort((a, b) => b - a);
 }
 
-/** 依年份（或 'all'）計算所有統計。 */
 export function computeStats(all, sel) {
   const L = sel === 'all' ? all : all.filter(x => x.t.getFullYear() === +sel);
   if (!L.length) return null;
@@ -120,7 +110,6 @@ export function computeStats(all, sel) {
   s.peakHour = hours.indexOf(Math.max(...hours));
   s.peakWd = wd.indexOf(Math.max(...wd));
 
-  // 費用估算：依模型分別計算輸入、輸出、快取讀取、快取寫入
   s.cost = { total: 0, rows: [] };
   for (const [mn, t] of modelTok) {
     const p = PRICE[mn];
@@ -139,7 +128,6 @@ export function computeStats(all, sel) {
   s.cost.rows.sort((a, b) => (b.c?.sum ?? -1) - (a.c?.sum ?? -1));
   s.unpricedModels = s.cost.rows.filter(r => !r.c).map(r => r.mn);
 
-  // 最長連續活躍天數
   const nums = [...days.keys()]
     .map(k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; })
     .sort((a, b) => a - b);
@@ -158,7 +146,6 @@ export function computeStats(all, sel) {
   s.firstDay = sortedDays[0];
   s.lastDay = sortedDays[sortedDays.length - 1];
 
-  // 柱狀圖：單一年份看月份，全部年份看年度
   if (sel === 'all') {
     s.seriesLabel = '年度回覆數';
     s.series = [...years].sort((a, b) => a[0] - b[0]).map(([y, c]) => [String(y), c]);
@@ -191,7 +178,6 @@ function personaRow(h) {
 export function personaOf(h) { return personaRow(h)[1]; }
 export function taglineOf(h) { return personaRow(h)[2]; }
 
-/** 單一年份的日曆熱力圖資料：欄為週、列為星期（日到六）。 */
 export function heatLayout(days, y, max) {
   const start = Date.UTC(y, 0, 1) / 864e5;
   const end = Date.UTC(y, 11, 31) / 864e5;

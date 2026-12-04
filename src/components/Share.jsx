@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Block } from './Blocks.jsx';
 import { drawCard, TEMPLATES } from '../lib/cards.js';
 
-/** 分享區塊：拆成「選擇版型 → 預覽 → 下載 / 複製」三個子區塊。 */
 export default function ShareBlock({ s, theme }) {
   const [tpl, setTpl] = useState('square');
   const [msg, setMsg] = useState('');
@@ -12,7 +11,6 @@ export default function ShareBlock({ s, theme }) {
   useEffect(() => {
     if (!canvasRef.current || !s) return;
     const draw = () => drawCard(canvasRef.current, s, tpl, theme);
-    // 等字型載入完成後再繪製，避免中文字體回退
     if (document.fonts?.ready) document.fonts.ready.then(draw);
     else draw();
   }, [s, tpl, theme]);

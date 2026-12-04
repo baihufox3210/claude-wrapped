@@ -33,7 +33,7 @@ export default function PickDialog({ open, onCancel, onConfirm }) {
       await navigator.clipboard.writeText(path);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch { /* 剪貼簿不可用時，使用者仍可手動選取文字 */ }
+    } catch {}
   };
 
   const confirm = () => {

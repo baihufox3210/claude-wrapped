@@ -12,7 +12,6 @@ import PickDialog from './components/PickDialog.jsx';
 import { OverviewBlock, TokenBlock, CostBlock, RankBlock, RhythmBlock, HeatBlock } from './components/Blocks.jsx';
 import ShareBlock from './components/Share.jsx';
 
-// 三個頁面，各自獨立網址：/ 首頁（上傳）、/report 報告、/share 分享圖片。
 const PATH_OF = { home: '/', report: '/report', share: '/share' };
 function currentRoute() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -49,7 +48,6 @@ export default function App() {
     setRoute(r);
     window.scrollTo(0, 0);
   };
-  // 站內連結：一般點擊走前端路由，Ctrl/⌘ 點擊則維持瀏覽器預設行為
   const Link = ({ to, className, children }) => (
     <a
       className={className}
@@ -99,7 +97,6 @@ export default function App() {
     }
   };
 
-  // 先顯示自訂說明視窗（可選擇不再顯示），再依瀏覽器能力開啟選取器
   const pick = () => {
     if (localStorage.getItem('cw-skip-guide') === '1') startPick();
     else setGuide(true);
@@ -112,7 +109,6 @@ export default function App() {
         if (files) load(files);
         return;
       } catch {
-        // 例如資料夾被瀏覽器視為系統目錄而拒絕，改走傳統 input
       }
     }
     pickRef.current?.click();
@@ -151,7 +147,6 @@ export default function App() {
     </nav>
   );
 
-  // 沒有資料時，/report 與 /share 都回到首頁
   useEffect(() => {
     if (!stats && route !== 'home') navigate('home', true);
   }, [stats, route]);

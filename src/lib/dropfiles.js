@@ -1,6 +1,4 @@
-// 拖放資料夾時，DataTransfer.files 只會給出資料夾本身，必須用 webkitGetAsEntry 遞迴取得檔案。
 export async function filesFromDrop(dataTransfer) {
-  // 必須在 drop 事件內同步取得 entry，之後才能非同步讀取
   const entries = [...dataTransfer.items]
     .filter(i => i.kind === 'file')
     .map(i => i.webkitGetAsEntry?.())

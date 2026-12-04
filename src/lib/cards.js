@@ -1,4 +1,3 @@
-// 分享卡繪製（Canvas）。三種版型、兩種主題共用同一份統計資料。
 import { fmt, fmtTok, usd, heatLayout } from './stats.js';
 
 export const TEMPLATES = {
@@ -131,7 +130,6 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
 
     stats4.forEach(([l, v], i) => box(bx + (i % 2) * (bw + 16), 40 + Math.floor(i / 2) * 124, bw, 108, l, v, 34, 14));
 
-    // 兩欄清單共用同一組基線，標題與每一列左右對齊
     const headY = 430, rowY = 474, rowH = 44;
     text('TOP PROJECTS', L, headY, font(500, 18, MONO), P.mut);
     topProjects.slice(0, 2).forEach(([n, c], i) => rowText(L, rowY + i * rowH, n, fmt(c) + ' 則', bx - 40, 22));
@@ -143,7 +141,6 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
   return canvas;
 }
 
-// 熱力圖依指定寬度等比切分：格距 = 寬度 / 週數，左右邊界剛好落在 x0 與 x0 + width
 function drawHeat(g, s, P, x0, y0, width) {
   const y = s.heatYear;
   const max = Math.max(1, ...[...s.days.entries()].filter(([k]) => k.startsWith(y + '-')).map(([, c]) => c));
