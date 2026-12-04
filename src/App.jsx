@@ -1,0 +1,207 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+function initialTheme() {
+  const saved = localStorage.getItem('cw-theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+import { parseFiles, listYears, computeStats, fmt, WD } from './lib/stats.js';
+import { filesFromDrop } from './lib/dropfiles.js';
+import { OverviewBlock, TokenBlock, CostBlock, RankBlock, RhythmBlock, HeatBlock } from './components/Blocks.jsx';
+import ShareBlock from './components/Share.jsx';
+
+// 兩個頁面：#/ 報告頁、#/share 分享圖片頁。
+function currentRoute() {
+  return window.location.hash === '#/share' ? 'share' : 'report';
+}
+
+export default function App() {
+  const [records, setRecords] = useState(null);
+  const [year, setYear] = useState('');
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
+  const [route, setRoute] = useState(currentRoute);
+  const [theme, setTheme] = useState(initialTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('cw-theme', theme);
+  }, [theme]);
+  const pickRef = useRef(null);
+
+  useEffect(() => {
+    const onHash = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const years = useMemo(() => (records ? listYears(records) : []), [records]);
+  const stats = useMemo(() => {
+    if (!records || !year) return null;
+    return computeStats(records, year);
+  }, [records, year]);
+
+  async function load(files) {
+    setError('');
+    setBusy(true);
+    setStatus(`讀取 ${files.filter(f => f.name.endsWith('.jsonl')).length} 個紀錄檔中…`);
+    try {
+      const recs = await parseFiles(files);
+      const ys = [...new Set(recs.map(x => x.t.getFullYear()))].sort((a, b) => b - a);
+      setRecords(recs);
+      setYear(String(ys[0]));
+      setStatus(`共 ${fmt(recs.length)} 則回覆紀錄`);
+    } catch (e) {
+      setError(e.message);
+      setStatus('');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const onDrop = async e => {
+    e.preventDefault();
+    setOver(false);
+    try {
+      load(await filesFromDrop(e.dataTransfer));
+    } catch {
+      setError('無法讀取拖放的內容，請改用點擊選擇資料夾。');
+    }
+  };
+
+  const pick = () => pickRef.current?.click();
+  const onFileInput = e => load([...e.target.files]);
+
+  const topbar = (
+    <nav className="topbar"><div className="topbar-inner wrap-x">
+      <a className="brand" href="#/">
+        <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l1.6 6.4L20 6.4l-4.4 4.6L22 12l-6.4 1L20 17.6l-6.4-2L12 22l-1.6-6.4L4 17.6l3.6-5.2L2 12l5.6-1.2L4 6.4l6.4 2z"/></svg></span> Claude Wrapped
+      </a>
+      <div className="topbar-right">
+        <button
+          className="btn ghost sm theme-toggle"
+          onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
+          aria-label="切換深淺色"
+        >
+          {theme === 'dark' ? '淺色模式' : '深色模式'}
+        </button>
+      {records && (
+        <>
+          {route === 'report' && (
+            <label className="year-picker">
+              <span>年份</span>
+              <select value={year} onChange={e => setYear(e.target.value)}>
+                {years.map(y => <option key={y} value={y}>{y} 年</option>)}
+                {years.length > 1 && <option value="all">全部年份</option>}
+              </select>
+            </label>
+          )}
+          {route === 'report' ? (
+            <a className="btn primary sm link" href="#/share">分享圖片 →</a>
+          ) : (
+            <a className="btn ghost sm link" href="#/">← 返回報告</a>
+          )}
+          <button className="btn ghost sm" onClick={pick}>重新選擇</button>
+        </>
+      )}
+      </div>
+    </div></nav>
+  );
+
+  const showShare = route === 'share' && stats;
+
+  return (
+    <>
+      {topbar}
+      <div className="page">
+        {!stats && (
+          <header className="hero">
+            <div className="eyebrow">Your year with Claude Code</div>
+            <h1>
+              看看你和 Claude
+              <br />
+              <span className="accent-text">一起寫了什麼</span>
+            </h1>
+
+            <div
+              className={`dropzone ${over ? 'is-over' : ''} ${busy ? 'is-busy' : ''}`}
+              onClick={pick}
+              onDragOver={e => { e.preventDefault(); setOver(true); }}
+              onDragLeave={() => setOver(false)}
+              onDrop={onDrop}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && pick()}
+            >
+              <div className="drop-icon">⤓</div>
+              <b>把 <code>~/.claude/projects</code> 拖到這裡</b>
+              <span className="muted">或點擊選擇資料夾 · Windows：<code>%USERPROFILE%\.claude\projects</code></span>
+            </div>
+
+            <ul className="privacy">
+              <li>所有解析都在瀏覽器完成</li>
+              <li>不會上傳任何對話內容</li>
+              <li>可以直接關掉頁面，資料不會留下</li>
+            </ul>
+            {status && <p className="status">{status}</p>}
+            {error && <p className="status error">{error}</p>}
+          </header>
+        )}
+
+        {stats && !showShare && (
+          <>
+            <section className="summary">
+              <div className="eyebrow">{stats.label}</div>
+              <h1 className="summary-title">
+                你和 Claude 一共對話了 <span className="accent-text">{fmt(stats.turns)}</span> 則回覆
+              </h1>
+              <p className="lede">
+                {stats.persona} · 最常在 {stats.peakHour}:00 左右工作 · 最常出現在星期{WD[stats.peakWd]}
+              </p>
+            </section>
+            <main className="blocks">
+              <OverviewBlock s={stats} />
+              <TokenBlock s={stats} />
+              <CostBlock s={stats} />
+              <RankBlock id="models" index={4} title="常用模型" desc="各模型的回覆數占比" items={stats.models} total={stats.turns} />
+              <RankBlock id="projects" index={5} title="常用專案" desc="依工作目錄統計" items={stats.projects} total={stats.turns} />
+              <RhythmBlock s={stats} />
+              <HeatBlock s={stats} />
+            </main>
+          </>
+        )}
+
+        {showShare && (
+          <>
+            <section className="summary">
+              <div className="eyebrow">{stats.label} · 分享圖片</div>
+              <h1 className="summary-title">選一個版型，下載你的 Wrapped</h1>
+              <p className="lede">圖片在瀏覽器中產生，可直接下載或複製到剪貼簿。</p>
+            </section>
+            <main className="blocks">
+              <ShareBlock s={stats} theme={theme} />
+            </main>
+          </>
+        )}
+
+      </div>
+
+      <footer className="footer wrap-x">
+        <span>Claude Wrapped · 非官方工具</span>
+        <span>資料只在本機瀏覽器處理</span>
+      </footer>
+
+      <input
+        ref={pickRef}
+        type="file"
+        multiple
+        accept=".jsonl"
+        webkitdirectory=""
+        style={{ display: 'none' }}
+        onChange={onFileInput}
+      />
+    </>
+  );
+}
