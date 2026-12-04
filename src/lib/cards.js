@@ -127,11 +127,13 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
 
     stats4.forEach(([l, v], i) => box(bx + (i % 2) * (bw + 16), 40 + Math.floor(i / 2) * 124, bw, 108, l, v, 34, 14));
 
-    text('TOP PROJECTS', L, 480, font(500, 18, MONO), P.mut);
-    topProjects.slice(0, 2).forEach(([n, c], i) => rowText(L, 520 + i * 44, n, fmt(c) + ' 則', bx - 40, 22));
-    text('TOP MODELS', bx, 320 + 50, font(500, 18, MONO), P.mut);
-    topModels.slice(0, 2).forEach(([n, c], i) => rowText(bx, 420 + i * 44, n, `${(c / s.turns * 100).toFixed(0)}%`, R, 22));
-    footerText(L, 604);
+    // 兩欄清單共用同一組基線，標題與每一列左右對齊
+    const headY = 430, rowY = 474, rowH = 44;
+    text('TOP PROJECTS', L, headY, font(500, 18, MONO), P.mut);
+    topProjects.slice(0, 2).forEach(([n, c], i) => rowText(L, rowY + i * rowH, n, fmt(c) + ' 則', bx - 40, 22));
+    text('TOP MODELS', bx, headY, font(500, 18, MONO), P.mut);
+    topModels.slice(0, 2).forEach(([n, c], i) => rowText(bx, rowY + i * rowH, n, `${(c / s.turns * 100).toFixed(0)}%`, R, 22));
+    footerText(L, 596);
   }
 
   return canvas;
