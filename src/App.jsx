@@ -7,6 +7,8 @@ function initialTheme() {
 }
 import { parseFiles, listYears, computeStats, fmt, WD } from './lib/stats.js';
 import { filesFromDrop } from './lib/dropfiles.js';
+import { pickMode, pickWithHandle } from './lib/picker.js';
+import PickDialog from './components/PickDialog.jsx';
 import { OverviewBlock, TokenBlock, CostBlock, RankBlock, RhythmBlock, HeatBlock } from './components/Blocks.jsx';
 import ShareBlock from './components/Share.jsx';
 
@@ -32,6 +34,8 @@ export default function App() {
     localStorage.setItem('cw-theme', theme);
   }, [theme]);
   const pickRef = useRef(null);
+  const [guide, setGuide] = useState(false);
+  const inputMode = pickMode();
 
   useEffect(() => {
     const onPop = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
@@ -95,7 +99,24 @@ export default function App() {
     }
   };
 
-  const pick = () => pickRef.current?.click();
+  // 先顯示自訂說明視窗（可選擇不再顯示），再依瀏覽器能力開啟選取器
+  const pick = () => {
+    if (localStorage.getItem('cw-skip-guide') === '1') startPick();
+    else setGuide(true);
+  };
+  const startPick = async () => {
+    setGuide(false);
+    if (inputMode === 'handle') {
+      try {
+        const files = await pickWithHandle();
+        if (files) load(files);
+        return;
+      } catch {
+        // 例如資料夾被瀏覽器視為系統目錄而拒絕，改走傳統 input
+      }
+    }
+    pickRef.current?.click();
+  };
   const onFileInput = e => load([...e.target.files]);
 
   const sunIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>';
@@ -238,12 +259,14 @@ export default function App() {
         <span>資料只在本機瀏覽器處理</span>
       </footer>
 
+      <PickDialog open={guide} onCancel={() => setGuide(false)} onConfirm={startPick} />
+
       <input
         ref={pickRef}
         type="file"
         multiple
         accept=".jsonl"
-        webkitdirectory=""
+        {...(inputMode === 'files' ? {} : { webkitdirectory: '' })}
         style={{ display: 'none' }}
         onChange={onFileInput}
       />

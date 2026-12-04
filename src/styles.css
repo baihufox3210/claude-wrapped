@@ -102,9 +102,11 @@ select { appearance: none; -webkit-appearance: none; height: 36px; background: v
 /* Hero（未載入資料） */
 .hero { padding: 64px 0 32px; }
 .hero h1 { font-size: clamp(40px, 7vw, 84px); line-height: 1.3; margin: 28px 0 0; }
-.dropzone { margin-top: 40px; width: 100%; border: 1px dashed var(--ink); border-radius: var(--radius); padding: 56px 24px; text-align: center; cursor: pointer; background: var(--card); display: flex; flex-direction: column; gap: 8px; align-items: center; transition: background .15s; }
-.dropzone:hover, .dropzone.is-over { background: var(--hl); color: #0b0b0b; }
-.dropzone:hover .muted, .dropzone.is-over .muted { color: #0b0b0b; }
+.dropzone { margin-top: 40px; width: 100%; border: 1px dashed var(--ink); border-radius: var(--radius); padding: 56px 24px; text-align: center; cursor: pointer; background: var(--card); display: flex; flex-direction: column; gap: 8px; align-items: center; transition: background .15s, border-color .15s; }
+/* hover / 拖入：只做淡淡的橘色色調與橘色虛線框，不整片填滿（深淺色共用） */
+.dropzone:hover, .dropzone.is-over { background: color-mix(in srgb, var(--hl) 12%, var(--card)); border-color: var(--hl); }
+.dropzone:hover code, .dropzone.is-over code { background: color-mix(in srgb, var(--hl) 18%, var(--card-2)); }
+.dropzone:hover .drop-icon, .dropzone.is-over .drop-icon { background: var(--hl); color: #1f1e1d; }
 .dropzone.is-busy { opacity: .6; pointer-events: none; }
 .dropzone b { font-weight: 700; font-size: 17px; }
 .drop-icon { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 20px; margin-bottom: 6px; }
@@ -114,6 +116,24 @@ select { appearance: none; -webkit-appearance: none; height: 36px; background: v
 .text-link { color: var(--hl); text-decoration: none; font-weight: 600; }
 .text-link:hover { text-decoration: underline; }
 .status.error { color: #c0392b; }
+
+/* 選取資料夾說明視窗 */
+.pick-dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); padding: 0; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; }
+.pick-dialog::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
+.pick-body { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.pick-title { font-family: var(--display); font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; font-size: 22px; line-height: 1.25; margin-top: 8px; }
+.pick-path { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--card-2); border-radius: 12px; padding: 8px 8px 8px 14px; }
+.pick-path code { background: transparent; padding: 0; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.pick-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.pick-steps li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 2px 12px; }
+.pick-steps li::before { content: counter(step); grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; background: var(--hl); color: #1f1e1d; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.pick-steps b { font-size: 14px; }
+.pick-steps span { color: var(--mut); font-size: 13px; }
+.pick-skip { display: flex; gap: 8px; align-items: center; color: var(--mut); font-size: 13px; cursor: pointer; }
+.pick-skip input { accent-color: var(--hl); }
+.pick-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pick-actions .btn { height: 40px; padding: 0 20px; }
+@media (max-width: 560px) { .pick-body { padding: 20px; } }
 
 /* 報告頁摘要 */
 .summary { padding: 48px 0 20px; }
