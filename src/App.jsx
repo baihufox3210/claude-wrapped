@@ -10,9 +10,11 @@ import { filesFromDrop } from './lib/dropfiles.js';
 import { OverviewBlock, TokenBlock, CostBlock, RankBlock, RhythmBlock, HeatBlock } from './components/Blocks.jsx';
 import ShareBlock from './components/Share.jsx';
 
-// 兩個頁面：#/ 報告頁、#/share 分享圖片頁。
+// 三個頁面，各自獨立網址：/ 首頁（上傳）、/report 報告、/share 分享圖片。
+const PATH_OF = { home: '/', report: '/report', share: '/share' };
 function currentRoute() {
-  return window.location.hash === '#/share' ? 'share' : 'report';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  return Object.keys(PATH_OF).find(r => PATH_OF[r] === path) || 'home';
 }
 
 export default function App() {
@@ -32,10 +34,31 @@ export default function App() {
   const pickRef = useRef(null);
 
   useEffect(() => {
-    const onHash = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const onPop = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  const navigate = (r, replace = false) => {
+    const url = PATH_OF[r];
+    if (window.location.pathname !== url) window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
+    setRoute(r);
+    window.scrollTo(0, 0);
+  };
+  // 站內連結：一般點擊走前端路由，Ctrl/⌘ 點擊則維持瀏覽器預設行為
+  const Link = ({ to, className, children }) => (
+    <a
+      className={className}
+      href={PATH_OF[to]}
+      onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        navigate(to);
+      }}
+    >
+      {children}
+    </a>
+  );
 
   const years = useMemo(() => (records ? listYears(records) : []), [records]);
   const stats = useMemo(() => {
@@ -53,6 +76,7 @@ export default function App() {
       setRecords(recs);
       setYear(String(ys[0]));
       setStatus(`共 ${fmt(recs.length)} 則回覆紀錄`);
+      navigate('report');
     } catch (e) {
       setError(e.message);
       setStatus('');
@@ -80,10 +104,10 @@ export default function App() {
   const topbar = (
     <nav className="topbar">
       <div className="topbar-inner wrap-x">
-        <a className="brand" href="#/">
+        <Link to="home" className="brand">
           <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l1.6 6.4L20 6.4l-4.4 4.6L22 12l-6.4 1L20 17.6l-6.4-2L12 22l-1.6-6.4L4 17.6l3.6-5.2L2 12l5.6-1.2L4 6.4l6.4 2z"/></svg></span>
           Claude Wrapped
-        </a>
+        </Link>
         <div className="topbar-right">
           <button
             className="icon-btn"
@@ -92,24 +116,34 @@ export default function App() {
             title={theme === 'dark' ? '淺色模式' : '深色模式'}
             dangerouslySetInnerHTML={{ __html: theme === 'dark' ? sunIcon : moonIcon }}
           />
+          {records && route === 'home' && (
+            <Link to="report" className="btn primary sm link">查看報告 →</Link>
+          )}
           {records && route === 'report' && (
-            <a className="btn primary sm link" href="#/share">分享圖片 →</a>
+            <Link to="share" className="btn primary sm link">分享圖片 →</Link>
           )}
           {records && route === 'share' && (
-            <a className="btn ghost sm link" href="#/">← 返回報告</a>
+            <Link to="report" className="btn ghost sm link">← 返回報告</Link>
           )}
         </div>
       </div>
     </nav>
   );
 
+  // 沒有資料時，/report 與 /share 都回到首頁
+  useEffect(() => {
+    if (!stats && route !== 'home') navigate('home', true);
+  }, [stats, route]);
+
+  const showHome = route === 'home' || !stats;
+  const showReport = route === 'report' && stats;
   const showShare = route === 'share' && stats;
 
   return (
     <>
       {topbar}
       <div className="page">
-        {!stats && (
+        {showHome && (
           <header className="hero">
             <div className="eyebrow">Your year with Claude Code</div>
             <h1>
@@ -138,12 +172,17 @@ export default function App() {
               <li>不會上傳任何對話內容</li>
               <li>可以直接關掉頁面，資料不會留下</li>
             </ul>
-            {status && <p className="status">{status}</p>}
+            {stats && (
+              <p className="status">
+                已載入資料，<Link to="report" className="text-link">查看報告</Link>，或重新選擇資料夾。
+              </p>
+            )}
+            {status && !stats && <p className="status">{status}</p>}
             {error && <p className="status error">{error}</p>}
           </header>
         )}
 
-        {stats && !showShare && (
+        {showReport && (
           <>
             <section className="summary">
               <div className="eyebrow">{stats.label}</div>

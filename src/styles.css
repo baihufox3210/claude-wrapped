@@ -111,6 +111,8 @@ select { appearance: none; -webkit-appearance: none; height: 36px; background: v
 .privacy { list-style: none; padding: 0; margin: 16px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
 .privacy li { font-family: var(--mono); font-size: 12px; color: var(--mut); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
 .status { color: var(--mut); font-size: 13px; margin-top: 12px; }
+.text-link { color: var(--hl); text-decoration: none; font-weight: 600; }
+.text-link:hover { text-decoration: underline; }
 .status.error { color: #c0392b; }
 
 /* 報告頁摘要 */
