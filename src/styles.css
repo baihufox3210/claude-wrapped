@@ -246,7 +246,7 @@ select { appearance: none; -webkit-appearance: none; height: 36px; background: v
 .preview-canvas { display: block; max-width: 100%; max-height: 640px; width: auto; height: auto; border-radius: 8px; }
 .share-actions { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .share-actions .sub-title, .share-actions .toast { margin: 0; }
-.toast { min-height: 18px; color: var(--ink); background: var(--hl); border-radius: 99px; padding: 0 10px; align-self: flex-start; font-size: 13px; margin-top: 4px; }
+.toast { min-height: 18px; color: var(--ink); background: var(--hl); border-radius: 99px; padding: 0 10px; align-self: stretch; text-align: center; font-size: 13px; margin-top: 4px; }
 .toast:empty { display: none; background: transparent; }
 
 @media (max-width: 560px) {

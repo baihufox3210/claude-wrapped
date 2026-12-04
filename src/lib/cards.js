@@ -77,7 +77,7 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
   ];
 
   if (tpl === 'story') {
-    const L = 80, R = w - 80, cw = (R - L - 40) / 2;
+    const L = 80, R = w - 80, cw = (R - L - 20) / 2;
     text(`CLAUDE WRAPPED · ${s.label}`, L, 150, font(500, 26, MONO), P.mut);
     text(dateRange, L, 196, font(400, 24, MONO), P.mut);
     text(fmt(s.turns), L, 370, font(700, 176, DISPLAY), P.ink);
@@ -85,7 +85,7 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
     text(`則 Claude 回覆 · ${fmt(s.sessions)} 個工作階段`, L, 440, font(500, 34), P.mut);
     pill(s.persona, L, 518, 26);
 
-    stats4.forEach(([l, v], i) => box(L + (i % 2) * (cw + 40), 590 + Math.floor(i / 2) * 170, cw, 150, l, v, 56, 22));
+    stats4.forEach(([l, v], i) => box(L + (i % 2) * (cw + 20), 590 + Math.floor(i / 2) * 170, cw, 150, l, v, 56, 22));
 
     text('TOP MODELS', L, 1060, font(500, 24, MONO), P.mut);
     topModels.forEach(([n, c], i) => rowText(L, 1120 + i * 56, n, `${(c / s.turns * 100).toFixed(0)}%`, R, 30));
@@ -107,7 +107,7 @@ export function drawCard(canvas, s, tpl, theme = 'light') {
     pill(s.persona, L, 424, 22);
 
     const bw = (R - L - 20) / 2;
-    stats4.forEach(([l, v], i) => box(L + (i % 2) * (bw + 20), 490 + Math.floor(i / 2) * 126, bw, 112, l, v, 38, 17));
+    stats4.forEach(([l, v], i) => box(L + (i % 2) * (bw + 20), 490 + Math.floor(i / 2) * 132, bw, 112, l, v, 38, 17));
 
     const colW = (R - L - 48) / 2;
     text('TOP MODELS', L, 780, font(500, 22, MONO), P.mut);
