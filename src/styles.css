@@ -244,9 +244,10 @@ select { appearance: none; -webkit-appearance: none; height: 36px; background: v
 .tpl-hint { grid-area: hint; font-family: var(--mono); color: var(--mut); font-size: 11px; }
 .preview-frame { background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: grid; place-items: center; padding: 16px; }
 .preview-canvas { display: block; max-width: 100%; max-height: 640px; width: auto; height: auto; border-radius: 8px; }
-.share-actions { display: flex; flex-direction: column; gap: 8px; }
+.share-actions { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.share-actions .sub-title, .share-actions .toast { margin: 0; }
 .toast { min-height: 18px; color: var(--ink); background: var(--hl); border-radius: 99px; padding: 0 10px; align-self: flex-start; font-size: 13px; margin-top: 4px; }
-.toast:empty { background: transparent; }
+.toast:empty { display: none; background: transparent; }
 
 @media (max-width: 560px) {
   :root { --gutter: 16px; }
